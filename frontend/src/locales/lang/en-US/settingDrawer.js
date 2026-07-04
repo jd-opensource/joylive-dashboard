@@ -3,6 +3,8 @@ export default {
     'app.setting.leftRight': 'leftRight',
     'app.setting.pagestyle': 'Page style setting',
     'app.setting.theme': 'System Theme',
+    'app.setting.theme.switch.light': 'Switch to light theme',
+    'app.setting.theme.switch.dark': 'Switch to dark theme',
     'app.setting.pagestyle.dark': 'Dark style',
     'app.setting.pagestyle.light': 'Light style',
     'app.setting.content-width': 'Content Width',

@@ -1,105 +1,28 @@
 <template>
     <div class="dashboard">
-        <a-card :bordered="false">
-            <a-row :gutter="16">
-                <a-col
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="4"
-                    :xl="4">
-                    <a-card
-                        hoverable
-                        class="stat-card"
-                        @click="goTo('/space/list')">
-                        <a-statistic
-                            :title="$t('pages.dashboard.spaces')"
-                            :value="counts.spaces"
-                            style="cursor: pointer">
-                            <template #prefix>
-                                <database-outlined />
-                            </template>
-                        </a-statistic>
-                    </a-card>
-                </a-col>
-                <a-col
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="5"
-                    :xl="5">
-                    <a-card
-                        hoverable
-                        class="stat-card"
-                        @click="goTo('/resource/application')">
-                        <a-statistic
-                            :title="$t('pages.dashboard.applications')"
-                            :value="counts.applications"
-                            style="cursor: pointer">
-                            <template #prefix>
-                                <appstore-outlined />
-                            </template>
-                        </a-statistic>
-                    </a-card>
-                </a-col>
-                <a-col
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="5"
-                    :xl="5">
-                    <a-card
-                        hoverable
-                        class="stat-card"
-                        @click="goTo('/resource/service')">
-                        <a-statistic
-                            :title="$t('pages.dashboard.services')"
-                            :value="counts.services"
-                            style="cursor: pointer">
-                            <template #prefix>
-                                <cloud-server-outlined />
-                            </template>
-                        </a-statistic>
-                    </a-card>
-                </a-col>
-                <a-col
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="5"
-                    :xl="5">
-                    <a-card
-                        hoverable
-                        class="stat-card">
-                        <a-statistic
-                            :title="$t('pages.dashboard.serviceGroups')"
-                            :value="counts.serviceGroups">
-                            <template #prefix>
-                                <cluster-outlined />
-                            </template>
-                        </a-statistic>
-                    </a-card>
-                </a-col>
-                <a-col
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="5"
-                    :xl="5">
-                    <a-card
-                        hoverable
-                        class="stat-card">
-                        <a-statistic
-                            :title="$t('pages.dashboard.serviceAliases')"
-                            :value="counts.serviceAliases">
-                            <template #prefix>
-                                <branches-outlined />
-                            </template>
-                        </a-statistic>
-                    </a-card>
-                </a-col>
-            </a-row>
-        </a-card>
+        <a-row :gutter="16">
+            <a-col
+                v-for="item in statCards"
+                :key="item.key"
+                :xs="24"
+                :sm="12"
+                :md="8"
+                :lg="item.span"
+                :xl="item.span">
+                <div
+                    class="stat-card"
+                    :class="`stat-card--${item.color}`"
+                    @click="item.path && goTo(item.path)">
+                    <div class="stat-card__icon">
+                        <component :is="item.icon" />
+                    </div>
+                    <div class="stat-card__body">
+                        <div class="stat-card__value">{{ item.value }}</div>
+                        <div class="stat-card__title">{{ item.title }}</div>
+                    </div>
+                </div>
+            </a-col>
+        </a-row>
 
         <a-row
             :gutter="16"
@@ -183,7 +106,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, markRaw } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -196,6 +119,7 @@ import {
 } from '@ant-design/icons-vue'
 import apis from '@/apis'
 import request from '@/utils/request'
+import { useAppStore } from '@/store'
 
 defineOptions({
     name: 'home',
@@ -203,6 +127,8 @@ defineOptions({
 
 const router = useRouter()
 const { t } = useI18n()
+const appStore = useAppStore()
+const isDark = computed(() => appStore.config.theme === 'dark')
 
 const counts = reactive({
     spaces: 0,
@@ -258,6 +184,54 @@ onMounted(async () => {
     })
 })
 
+const statCards = computed(() => [
+    {
+        key: 'spaces',
+        title: t('pages.dashboard.spaces'),
+        value: counts.spaces,
+        icon: markRaw(DatabaseOutlined),
+        color: 'blue',
+        path: '/space/list',
+        span: 4,
+    },
+    {
+        key: 'applications',
+        title: t('pages.dashboard.applications'),
+        value: counts.applications,
+        icon: markRaw(AppstoreOutlined),
+        color: 'green',
+        path: '/resource/application',
+        span: 5,
+    },
+    {
+        key: 'services',
+        title: t('pages.dashboard.services'),
+        value: counts.services,
+        icon: markRaw(CloudServerOutlined),
+        color: 'purple',
+        path: '/resource/service',
+        span: 5,
+    },
+    {
+        key: 'serviceGroups',
+        title: t('pages.dashboard.serviceGroups'),
+        value: counts.serviceGroups,
+        icon: markRaw(ClusterOutlined),
+        color: 'orange',
+        path: '',
+        span: 5,
+    },
+    {
+        key: 'serviceAliases',
+        title: t('pages.dashboard.serviceAliases'),
+        value: counts.serviceAliases,
+        icon: markRaw(BranchesOutlined),
+        color: 'cyan',
+        path: '',
+        span: 5,
+    },
+])
+
 const pieChartOptions = computed(() => ({
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
     legend: { orient: 'vertical', left: 'left', top: 'middle' },
@@ -267,7 +241,7 @@ const pieChartOptions = computed(() => ({
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
             avoidLabelOverlap: false,
-            itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+            itemStyle: { borderRadius: 6, borderColor: isDark.value ? '#141414' : '#fff', borderWidth: 2 },
             label: { show: false },
             emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
             data: POLICY_META.map((p, i) => ({
@@ -307,8 +281,8 @@ const barChartOptions = computed(() => ({
                     x2: 0,
                     y2: 1,
                     colorStops: [
-                        { offset: 0, color: '#5470c6' },
-                        { offset: 1, color: '#91cc75' },
+                        { offset: 0, color: '#4096ff' },
+                        { offset: 1, color: '#1677ff' },
                     ],
                 },
                 borderRadius: [4, 4, 0, 0],
@@ -328,13 +302,95 @@ function goTo(path) {
 }
 
 .stat-card {
+    --accent: #1677ff;
+    --accent-rgb: 22, 119, 255;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 96px;
+    padding: 18px 20px;
     margin-bottom: 16px;
-    text-align: center;
+    border-radius: 10px;
     cursor: pointer;
-    transition: box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 88% 12%, rgba(var(--accent-rgb), 0.16), transparent 40%),
+        linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), rgba(var(--accent-rgb), 0.02)),
+        var(--color-bg-container, #fff);
+    border: 1px solid rgba(var(--accent-rgb), 0.14);
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0.25));
+    }
 
     &:hover {
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        transform: translateY(-3px);
+        border-color: rgba(var(--accent-rgb), 0.4);
+        box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.18);
+    }
+
+    &__icon {
+        flex-shrink: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: var(--accent);
+        background: rgba(var(--accent-rgb), 0.12);
+    }
+
+    &__body {
+        min-width: 0;
+    }
+
+    &__value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+        font-feature-settings: 'tnum';
+        color: var(--color-text, rgba(0, 0, 0, 0.88));
+    }
+
+    &__title {
+        font-size: 13px;
+        font-weight: 500;
+        margin-top: 4px;
+        color: var(--color-text-secondary, rgba(0, 0, 0, 0.55));
+    }
+
+    &--blue {
+        --accent: #1677ff;
+        --accent-rgb: 22, 119, 255;
+    }
+    &--green {
+        --accent: #13c2c2;
+        --accent-rgb: 19, 194, 194;
+    }
+    &--purple {
+        --accent: #722ed1;
+        --accent-rgb: 114, 46, 209;
+    }
+    &--orange {
+        --accent: #fa8c16;
+        --accent-rgb: 250, 140, 22;
+    }
+    &--cyan {
+        --accent: #2f54eb;
+        --accent-rgb: 47, 84, 235;
     }
 }
 
@@ -368,8 +424,21 @@ html[data-theme='dark'],
 :root[data-theme='dark'],
 body[data-theme='dark'] {
     .stat-card {
+        background:
+            radial-gradient(circle at 88% 12%, rgba(var(--accent-rgb), 0.22), transparent 40%),
+            linear-gradient(180deg, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.03)), #1d1d1d;
+        border-color: rgba(var(--accent-rgb), 0.22);
+
+        &__value {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        &__title {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
         &:hover {
-            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.28);
         }
     }
 

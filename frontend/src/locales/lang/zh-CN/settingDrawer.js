@@ -1,6 +1,8 @@
 export default {
     'app.setting.pagestyle': '整体风格设置',
     'app.setting.theme': '系统主题',
+    'app.setting.theme.switch.light': '切换为亮色主题',
+    'app.setting.theme.switch.dark': '切换为暗色主题',
     'app.setting.pagestyle.dark': '暗色菜单风格',
     'app.setting.pagestyle.light': '亮色菜单风格',
     'app.setting.content-width': '内容区域宽度',

@@ -18,6 +18,12 @@
         <!-- 右侧 -->
         <div class="basic-header__right">
             <a-space :size="16">
+                <a-tooltip :title="themeToggleTitle">
+                    <action-button @click="handleThemeToggle">
+                        <bulb-filled v-if="config.theme === 'dark'" />
+                        <bulb-outlined v-else />
+                    </action-button>
+                </a-tooltip>
                 <action-button @click="handleConfig">
                     <setting-outlined></setting-outlined>
                 </action-button>
@@ -75,7 +81,14 @@ import { Modal } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
 import { computed, useSlots, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { LoginOutlined, SettingOutlined, EditOutlined, TranslationOutlined } from '@ant-design/icons-vue'
+import {
+    LoginOutlined,
+    SettingOutlined,
+    EditOutlined,
+    TranslationOutlined,
+    BulbFilled,
+    BulbOutlined,
+} from '@ant-design/icons-vue'
 import { useAppStore, useUserStore } from '@/store'
 import ActionButton from './ActionButton.vue'
 import { theme as antTheme } from 'ant-design-vue'
@@ -124,6 +137,9 @@ const cpStyles = computed(() => {
 })
 const cpShowLeftSlot = computed(() => !!slots.left)
 const cpShowDefaultSlot = computed(() => !!slots.default)
+const themeToggleTitle = computed(() =>
+    t(config.value.theme === 'dark' ? 'app.setting.theme.switch.light' : 'app.setting.theme.switch.dark')
+)
 const defaultLang = storage.local.getItem(conf('storage.lang')) || 'zh-ch'
 const current = ref(defaultLang)
 const langData = ref({
@@ -179,6 +195,18 @@ function handleLang(lang) {
     current.value = lang
     location.reload()
 }
+
+/**
+ * 同步切换整体、顶部和侧边主题
+ */
+function handleThemeToggle() {
+    const nextTheme = config.value.theme === 'dark' ? 'light' : 'dark'
+    config.value.theme = nextTheme
+    config.value.headerTheme = nextTheme
+    config.value.sideTheme = nextTheme
+    appStore.updateConfig()
+}
+
 /**
  * 配置
  */
@@ -228,11 +256,11 @@ function handleConfig() {
 
     &--dark {
         color: #fff;
-        background: #001529;
+        background: #141414;
 
         :deep(.action-btn) {
             &:hover {
-                background: #252a3d;
+                background: rgba(255, 255, 255, 0.08);
             }
         }
     }
