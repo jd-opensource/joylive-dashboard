@@ -775,20 +775,20 @@ defineExpose({
 <style lang="less" scoped>
 .details-section {
     margin-top: 16px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .rule-card {
-    border: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     margin-bottom: 20px;
-    background-color: var(--ant-color-bg-container, #fff);
+    background-color: var(--color-bg-container);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    box-shadow: var(--shadow-sm);
 
     &:hover {
-        border-color: var(--ant-color-primary, #1677ff);
-        box-shadow: 0 4px 16px rgba(22, 119, 255, 0.08);
+        border-color: var(--color-primary);
+        box-shadow: var(--shadow-glow);
     }
 }
 
@@ -797,9 +797,9 @@ defineExpose({
     justify-content: space-between;
     align-items: center;
     padding: 12px 20px;
-    background-color: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.02));
-    border-bottom: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
-    border-radius: 8px 8px 0 0;
+    background-color: var(--color-bg-hover);
+    border-bottom: 1px solid var(--color-border-secondary);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .rule-card-title {
@@ -807,7 +807,7 @@ defineExpose({
     align-items: center;
     font-weight: 600;
     font-size: 14px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .rule-remove-btn-new {
@@ -826,13 +826,13 @@ defineExpose({
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background-color: var(--ant-color-primary, #1677ff);
-    color: #fff;
+    background-color: var(--color-primary);
+    color: #ffffff;
     font-size: 11px;
     font-weight: bold;
     margin-right: 8px;
     line-height: 1;
-    box-shadow: 0 2px 4px rgba(22, 119, 255, 0.2);
+    box-shadow: var(--shadow-sm);
 }
 
 .rule-card-body {
@@ -854,12 +854,12 @@ defineExpose({
 
     font-size: 13px;
     font-weight: 500;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 
     &.required::before {
         display: inline-block;
         margin-right: 4px;
-        color: #ff4d4f;
+        color: var(--color-error);
         font-size: 14px;
         font-family: SimSun, sans-serif;
         line-height: 1;
@@ -874,22 +874,22 @@ defineExpose({
 
 .relation-row {
     margin-bottom: 12px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .rule-table {
-    border: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
-    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     overflow: hidden;
 }
 
 .rule-table-header {
     display: flex;
     padding: 10px 16px;
-    background-color: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.02));
-    border-bottom: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
+    background-color: var(--color-bg-hover);
+    border-bottom: 1px solid var(--color-border-secondary);
     font-weight: 600;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 
     gap: 12px;
 }
@@ -898,7 +898,7 @@ defineExpose({
     display: flex;
     align-items: center;
     padding: 10px 16px;
-    border-bottom: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
+    border-bottom: 1px solid var(--color-border-secondary);
     gap: 12px;
 
     &:last-child {
@@ -932,7 +932,8 @@ defineExpose({
     margin: 0 4px;
 
     &:hover {
-        color: #1890ff;
+        color: var(--color-primary);
+        opacity: 1;
     }
 }
 
@@ -948,14 +949,14 @@ defineExpose({
 
 .dest-box {
     flex: 1;
-    border: 1px solid var(--ant-color-border-secondary, rgba(128, 128, 128, 0.15));
-    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     padding: 16px;
-    background-color: var(--ant-color-fill-alter, rgba(0, 0, 0, 0.01));
+    background-color: var(--color-bg-elevated);
     transition: border-color 0.2s;
 
     &:hover {
-        border-color: var(--ant-color-primary-border, #91caff);
+        border-color: var(--color-primary-border);
     }
 }
 
@@ -992,12 +993,12 @@ defineExpose({
     display: flex;
     align-items: center;
     margin-top: 12px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 
     .required::before {
         display: inline-block;
         margin-right: 4px;
-        color: #ff4d4f;
+        color: var(--color-error);
         font-size: 14px;
         font-family: SimSun, sans-serif;
         line-height: 1;
@@ -1014,66 +1015,5 @@ defineExpose({
 .add-rule-btn {
     padding-left: 0;
     margin-top: 8px;
-}
-</style>
-
-<style lang="less">
-html[data-theme='dark'] {
-    .rule-card {
-        background-color: #141414 !important;
-        border-color: rgba(255, 255, 255, 0.15) !important;
-
-        .rule-card-header {
-            background-color: #1d1d1d !important;
-            border-bottom-color: rgba(255, 255, 255, 0.15) !important;
-        }
-
-        .rule-card-title {
-            color: rgba(255, 255, 255, 0.85) !important;
-        }
-
-        .rule-field-label {
-            color: rgba(255, 255, 255, 0.85) !important;
-        }
-
-        .relation-row {
-            color: rgba(255, 255, 255, 0.85) !important;
-
-            span {
-                color: rgba(255, 255, 255, 0.85) !important;
-            }
-        }
-
-        .rule-table {
-            border-color: rgba(255, 255, 255, 0.15) !important;
-
-            .rule-table-header {
-                background-color: #1d1d1d !important;
-                color: rgba(255, 255, 255, 0.85) !important;
-                border-bottom-color: rgba(255, 255, 255, 0.15) !important;
-
-                div {
-                    color: rgba(255, 255, 255, 0.85) !important;
-                }
-            }
-
-            .rule-table-row {
-                border-bottom-color: rgba(255, 255, 255, 0.15) !important;
-            }
-        }
-
-        .dest-box {
-            background-color: #1d1d1d !important;
-            border-color: rgba(255, 255, 255, 0.15) !important;
-        }
-
-        .dest-weight-row {
-            color: rgba(255, 255, 255, 0.85) !important;
-
-            span {
-                color: rgba(255, 255, 255, 0.85) !important;
-            }
-        }
-    }
 }
 </style>

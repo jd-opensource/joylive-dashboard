@@ -32,8 +32,75 @@
             <a-space :size="16">
                 <a-tooltip :title="themeToggleTitle">
                     <action-button @click="handleThemeToggle">
-                        <bulb-filled v-if="appConfig.theme === 'dark'" />
-                        <bulb-outlined v-else />
+                        <template v-if="appConfig.theme === 'dark'">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="5"></circle>
+                                <line
+                                    x1="12"
+                                    y1="1"
+                                    x2="12"
+                                    y2="3"></line>
+                                <line
+                                    x1="12"
+                                    y1="21"
+                                    x2="12"
+                                    y2="23"></line>
+                                <line
+                                    x1="4.22"
+                                    y1="4.22"
+                                    x2="5.64"
+                                    y2="5.64"></line>
+                                <line
+                                    x1="18.36"
+                                    y1="18.36"
+                                    x2="19.78"
+                                    y2="19.78"></line>
+                                <line
+                                    x1="1"
+                                    y1="12"
+                                    x2="3"
+                                    y2="12"></line>
+                                <line
+                                    x1="21"
+                                    y1="12"
+                                    x2="23"
+                                    y2="12"></line>
+                                <line
+                                    x1="4.22"
+                                    y1="19.78"
+                                    x2="5.64"
+                                    y2="18.36"></line>
+                                <line
+                                    x1="18.36"
+                                    y1="5.64"
+                                    x2="19.78"
+                                    y2="4.22"></line>
+                            </svg>
+                        </template>
+                        <template v-else>
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </template>
                     </action-button>
                 </a-tooltip>
                 <a-dropdown :trigger="['hover']">
@@ -58,8 +125,8 @@
 
 <script setup>
 import { config as conf, config } from '@/config'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { TranslationOutlined, BulbFilled, BulbOutlined } from '@ant-design/icons-vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { TranslationOutlined } from '@ant-design/icons-vue'
 import { useAppStore } from '@/store'
 import { storeToRefs } from 'pinia'
 
@@ -111,31 +178,8 @@ function handleLang(lang) {
  * 同步切换整体、顶部和侧边主题
  */
 function handleThemeToggle() {
-    const nextTheme = appConfig.value.theme === 'dark' ? 'light' : 'dark'
-    appConfig.value.theme = nextTheme
-    appConfig.value.headerTheme = nextTheme
-    appConfig.value.sideTheme = nextTheme
-    appStore.updateConfig()
+    appStore.toggleTheme()
 }
-
-// 应用主题到DOM，保持与全局暗黑模式一致
-const applyTheme = (theme) => {
-    if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        document.body.setAttribute('data-theme', 'dark')
-    } else {
-        document.documentElement.removeAttribute('data-theme')
-        document.body.removeAttribute('data-theme')
-    }
-}
-
-watch(
-    () => appConfig.value.theme,
-    (newTheme) => {
-        applyTheme(newTheme)
-    },
-    { immediate: true }
-)
 
 const smokeVertexSource = `
 attribute vec4 a_position;
@@ -228,6 +272,8 @@ function initSmokeBackground() {
     let lastRenderAt = 0
     let canvasHeight = 0
     let pixelRatio = 1
+    let resizeDebounceId = 0
+    let mouseRAFId = 0
 
     gl.uniform3f(colorLocation, 0.12, 0.34, 0.78)
 
@@ -247,9 +293,13 @@ function initSmokeBackground() {
     }
 
     const handleMouseMove = (event) => {
-        const rect = canvas.getBoundingClientRect()
-        mouse.x = event.clientX - rect.left
-        mouse.y = event.clientY - rect.top
+        if (mouseRAFId) return
+        mouseRAFId = requestAnimationFrame(() => {
+            mouseRAFId = 0
+            const rect = canvas.getBoundingClientRect()
+            mouse.x = event.clientX - rect.left
+            mouse.y = event.clientY - rect.top
+        })
     }
     const handleMouseEnter = () => {
         mouse.active = true
@@ -294,24 +344,34 @@ function initSmokeBackground() {
         smokeFrameId = requestAnimationFrame(render)
     }
 
+    const handleDebouncedResize = () => {
+        if (resizeDebounceId) {
+            clearTimeout(resizeDebounceId)
+        }
+        resizeDebounceId = setTimeout(() => {
+            resizeDebounceId = 0
+            resizeCanvas()
+        }, 120)
+    }
+
     canvas.addEventListener('mousemove', handleMouseMove)
     canvas.addEventListener('mouseenter', handleMouseEnter)
     canvas.addEventListener('mouseleave', handleMouseLeave)
     document.addEventListener('visibilitychange', handleVisibilityChange)
     resizeCanvas()
-    const resizeObserver = window.ResizeObserver ? new ResizeObserver(resizeCanvas) : null
+    const resizeObserver = window.ResizeObserver ? new ResizeObserver(handleDebouncedResize) : null
     resizeObserver?.observe(canvas)
-    window.addEventListener('resize', resizeCanvas)
     render()
 
     smokeCleanup = () => {
         cancelAnimationFrame(smokeFrameId)
+        if (mouseRAFId) cancelAnimationFrame(mouseRAFId)
+        if (resizeDebounceId) clearTimeout(resizeDebounceId)
         canvas.removeEventListener('mousemove', handleMouseMove)
         canvas.removeEventListener('mouseenter', handleMouseEnter)
         canvas.removeEventListener('mouseleave', handleMouseLeave)
         document.removeEventListener('visibilitychange', handleVisibilityChange)
         resizeObserver?.disconnect()
-        window.removeEventListener('resize', resizeCanvas)
         gl.deleteBuffer(positionBuffer)
         gl.deleteProgram(program)
         gl.deleteShader(vertexShader)
@@ -320,7 +380,6 @@ function initSmokeBackground() {
 }
 
 onMounted(() => {
-    applyTheme(appConfig.value.theme)
     initSmokeBackground()
 })
 
@@ -380,8 +439,6 @@ onBeforeUnmount(() => {
                     rgba(7, 17, 31, 0.7) 100%
                 ),
                 linear-gradient(180deg, rgba(7, 17, 31, 0.16) 0%, rgba(7, 17, 31, 0.44) 100%);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
             pointer-events: none;
         }
     }
@@ -406,8 +463,8 @@ onBeforeUnmount(() => {
         box-shadow:
             0 30px 90px rgba(0, 0, 0, 0.32),
             inset 0 1px 0 rgba(255, 255, 255, 0.22);
-        backdrop-filter: blur(22px) saturate(150%);
-        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
     }
 
     &-header {
@@ -509,84 +566,90 @@ onBeforeUnmount(() => {
 }
 
 .basic-header__right {
+    color: #dbeafe;
     position: fixed;
     top: 18px;
     right: 18px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
+    z-index: 2;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-    z-index: 5;
+    background: rgba(11, 23, 39, 0.46);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 .user-layout-container.user-layout--dark {
-    background: #04070d;
-    color: #dfe9f6;
+    background: #07111f;
+    color: #edf5ff;
 
     .user-layout-content {
-        border-color: rgba(255, 255, 255, 0.1);
-        background: rgba(12, 20, 33, 0.62);
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(12, 23, 38, 0.58);
         box-shadow:
-            0 30px 90px rgba(0, 0, 0, 0.5),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            0 30px 90px rgba(0, 0, 0, 0.32),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .user-layout-kicker {
-        color: #4fc3ae;
+        color: #68d5c4;
     }
 
-    .user-layout-desc {
-        color: rgba(223, 233, 246, 0.6);
-    }
-
+    .user-layout-desc,
     .user-layout-footer {
-        color: rgba(223, 233, 246, 0.48);
+        color: rgba(237, 245, 255, 0.62);
     }
 
     .user-layout-logo {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.1);
     }
 
     .user-layout-header {
-        color: #eef4fc;
+        color: #f5f9ff;
     }
 
     .basic-header__right {
+        color: #dbeafe;
         border-color: rgba(255, 255, 255, 0.12);
-        background: rgba(12, 20, 33, 0.6);
+        background: rgba(11, 23, 39, 0.46);
+
+        :deep(.anticon) {
+            color: var(--color-text-secondary) !important;
+            &:hover {
+                color: var(--color-text-primary) !important;
+            }
+        }
     }
 }
 
 @media (max-width: 640px) {
-    .user-layout-main {
-        padding: 48px 16px;
-    }
+    .user-layout {
+        &-main {
+            align-items: flex-start;
+            padding: 86px 16px 28px;
+        }
 
-    .user-layout-content {
-        min-height: auto;
-        padding: 28px 22px 22px;
-        border-radius: 22px;
-    }
+        &-content {
+            min-height: auto;
+            padding: 28px 22px 24px;
+            border-radius: 24px;
+        }
 
-    .user-layout-header {
-        font-size: 27px;
-    }
+        &-header {
+            font-size: 28px;
+        }
 
-    .user-layout-logo {
-        width: 52px;
-        height: 52px;
+        &-logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+        }
     }
 
     .basic-header__right {
         top: 12px;
         right: 12px;
-        padding: 4px 8px;
+        padding: 8px 10px;
     }
 }
 </style>

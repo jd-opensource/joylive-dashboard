@@ -890,10 +890,10 @@ defineExpose({
 }
 
 .match-method-section {
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     padding: 16px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .match-method-header {
@@ -974,12 +974,12 @@ defineExpose({
 .add-condition-link {
     display: inline-block;
     margin-top: 8px;
-    color: #1890ff;
+    color: var(--color-primary);
     font-size: 13px;
     cursor: pointer;
 
     &:hover {
-        color: #40a9ff;
+        color: var(--color-primary-hover);
     }
 }
 
@@ -991,17 +991,17 @@ defineExpose({
 }
 
 .limit-rules-section {
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     padding: 16px;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .limit-rules-header {
     display: flex;
     align-items: center;
     padding: 8px 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    border-bottom: 1px solid var(--color-border-secondary);
     font-weight: 500;
     font-size: 13px;
 
@@ -1048,7 +1048,7 @@ defineExpose({
 
 .limit-scheme-section {
     padding: 0;
-    color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
+    color: var(--color-text-primary);
 }
 
 .scheme-row {
@@ -1083,7 +1083,9 @@ defineExpose({
 .scheme-btn {
     display: inline-block;
     padding: 4px 16px;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    background: transparent;
 
     cursor: pointer;
     font-size: 13px;
@@ -1101,16 +1103,16 @@ defineExpose({
     }
 
     &.active {
-        color: #1890ff;
-        border-color: #1890ff;
-        background: #e6f7ff;
+        color: var(--color-primary);
+        border-color: var(--color-primary);
+        background: var(--color-primary-bg);
         z-index: 1;
         position: relative;
     }
 
     &:hover:not(.active) {
-        color: #1890ff;
-        border-color: #1890ff;
+        color: var(--color-primary-hover);
+        border-color: var(--color-primary-hover);
         z-index: 1;
         position: relative;
     }
@@ -1123,58 +1125,7 @@ defineExpose({
 }
 
 .scheme-unit {
-    opacity: 0.6;
+    color: var(--color-text-tertiary);
     font-size: 13px;
-}
-</style>
-
-<style lang="less">
-html[data-theme='dark'] {
-    .match-method-section,
-    .limit-rules-section,
-    .limit-scheme-section {
-        color: rgba(255, 255, 255, 0.85) !important;
-        border-color: rgba(255, 255, 255, 0.15) !important;
-    }
-
-    .match-method-label {
-        color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    .conditions-header,
-    .limit-rules-header {
-        color: rgba(255, 255, 255, 0.85) !important;
-        border-bottom-color: rgba(255, 255, 255, 0.15) !important;
-
-        div {
-            color: rgba(255, 255, 255, 0.85) !important;
-        }
-    }
-
-    .scheme-label {
-        color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    .threshold-unit,
-    .scheme-unit {
-        color: rgba(255, 255, 255, 0.45) !important;
-    }
-
-    .scheme-btn {
-        color: rgba(255, 255, 255, 0.65) !important;
-        border-color: rgba(255, 255, 255, 0.15) !important;
-        background: transparent !important;
-
-        &.active {
-            color: #1890ff !important;
-            border-color: #1890ff !important;
-            background: rgba(24, 144, 255, 0.2) !important;
-        }
-
-        &:hover:not(.active) {
-            color: #1890ff !important;
-            border-color: #1890ff !important;
-        }
-    }
 }
 </style>

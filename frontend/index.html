@@ -24,7 +24,7 @@
     /* 暗黑模式 - 通过媒体查询自动适应 */
     @media (prefers-color-scheme: dark) {
       body {
-        background: #141414;
+        background: #0d0f14;
       }
     }
   </style>
@@ -92,7 +92,7 @@
 
       /* 暗黑模式样式 */
       .app-loading--dark {
-        background: #141414;
+        background: #0d0f14;
         color: rgba(255, 255, 255, .85);
       }
 
@@ -101,13 +101,27 @@
       }
 
       .app-loading--dark .app-loading__loader:before {
-        border-color: rgba(255, 255, 255, .25);
+        border-color: rgba(255, 255, 255, .15);
+      }
+
+      /* 显式亮色模式（覆盖系统暗黑偏好） */
+      .app-loading--light {
+        background: #ffffff !important;
+        color: rgba(0, 0, 0, .85) !important;
+      }
+
+      .app-loading--light .app-loading__loader {
+        border-top-color: rgba(0, 0, 0, .65) !important;
+      }
+
+      .app-loading--light .app-loading__loader:before {
+        border-color: rgba(0, 0, 0, .25) !important;
       }
 
       /* 系统暗黑模式自动适应 */
       @media (prefers-color-scheme: dark) {
         .app-loading {
-          background: #141414;
+          background: #0d0f14;
           color: rgba(255, 255, 255, .85);
         }
 
@@ -116,7 +130,7 @@
         }
 
         .app-loading .app-loading__loader:before {
-          border-color: rgba(255, 255, 255, .25);
+          border-color: rgba(255, 255, 255, .15);
         }
       }
 
@@ -131,29 +145,44 @@
       }
     </style>
     <script>
-      // 立即读取主题配置并应用
+      // 立即读取主题配置并应用（默认暗黑主题）
       (function() {
         try {
-          // 从sessionStorage读取配置
-          // Vite会在构建时替换%VITE_STORAGE_NAMESPACE%
+          // 从localStorage读取配置，Vite会在构建时替换%VITE_STORAGE_NAMESPACE%
           var storageNamespace = '%VITE_STORAGE_NAMESPACE%' || 'joylive_';
           var configKey = storageNamespace + 'config';
-          var storedConfig = sessionStorage.getItem(configKey);
+          var storedConfig = localStorage.getItem(configKey);
+          var theme = 'dark';
 
           if (storedConfig) {
-            var config = JSON.parse(storedConfig);
-            if (config.theme === 'dark') {
-              // 同时设置body和loading的暗黑模式
-              document.body.style.background = '#141414';
-              var loadingEl = document.querySelector('.app-loading');
-              if (loadingEl) {
-                loadingEl.classList.add('app-loading--dark');
-              }
+            var parsed = JSON.parse(storedConfig);
+            var cfg = parsed && typeof parsed === 'object' && 'value' in parsed ? parsed.value : parsed;
+            if (cfg && cfg.theme) {
+              theme = cfg.theme;
+            }
+          }
+
+          var loadingEl = document.querySelector('.app-loading');
+          if (theme === 'light') {
+            document.documentElement.removeAttribute('data-theme');
+            document.body.style.background = '#ffffff';
+            if (loadingEl) {
+              loadingEl.classList.add('app-loading--light');
+            }
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.body.style.background = '#0d0f14';
+            if (loadingEl) {
+              loadingEl.classList.add('app-loading--dark');
             }
           }
         } catch (e) {
-          // 如果读取失败，使用CSS媒体查询作为后备方案
-          console.log('Failed to load theme config, using system preference');
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.body.style.background = '#0d0f14';
+          var loadingFallback = document.querySelector('.app-loading');
+          if (loadingFallback) {
+            loadingFallback.classList.add('app-loading--dark');
+          }
         }
       })();
     </script>

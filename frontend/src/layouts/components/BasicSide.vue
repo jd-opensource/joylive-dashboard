@@ -18,13 +18,16 @@
         </div>
         <x-scrollbar
             v-if="cpShowDefaultSlot"
-            class="basic-side__body">
+            class="basic-side__body"
+            overflow-x="hidden">
             <slot></slot>
         </x-scrollbar>
         <div
             v-if="cpShowFooterSlot"
             class="basic-side__footer">
-            <slot name="footer"></slot>
+            <slot
+                name="footer"
+                :collapsed="collapsed"></slot>
         </div>
     </a-layout-sider>
 </template>
@@ -67,6 +70,8 @@ const cpStyles = computed(() => {
 
     if (config.value.sideTheme === 'light') {
         styles.boxShadow = `0 0 0 1px ${token.value.colorSplit}`
+    } else if (config.value.sideTheme === 'dark') {
+        styles.boxShadow = `0 0 0 1px #1f1f22`
     }
 
     return styles
@@ -82,21 +87,42 @@ const cpShowFooterSlot = computed(() => !!slots.footer)
 
     :deep(.ant-layout-sider-children) {
         height: 100%;
+        min-width: 0;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
     }
 
     &__header {
         flex-shrink: 0;
+        min-width: 0;
+        overflow: hidden;
     }
 
     &__body {
         flex: 1;
+        min-width: 0;
         min-height: 0;
-        // overflow: auto;
+        width: 100%;
+        overflow-x: hidden;
+
+        :deep(.os-host),
+        :deep(.os-padding),
+        :deep(.os-viewport),
+        :deep(.os-content) {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        :deep(.os-scrollbar-horizontal) {
+            display: none;
+        }
 
         :deep(.ant-menu) {
             border-right: 0;
+            width: 100%;
+            max-width: 100%;
+            padding-inline: 8px;
         }
     }
 
@@ -109,6 +135,10 @@ const cpShowFooterSlot = computed(() => !!slots.footer)
             h1 {
                 display: none;
             }
+        }
+
+        :deep(.ant-menu) {
+            padding-inline: 0;
         }
     }
 

@@ -10,8 +10,8 @@ const defaultConfig = {
     sideWidth: 220,
     headerHeight: 60,
     sideTheme: 'dark', // 侧边菜单主题【dark=暗色，light=亮色】
-    headerTheme: 'light', // 侧边菜单主题【dark=暗色，light=亮色】
-    theme: 'light', // 整体主题【dark=暗色，light=亮色】
+    headerTheme: 'dark', // 顶部栏主题【dark=暗色，light=亮色】
+    theme: 'dark', // 整体主题【dark=暗色，light=亮色】
     multiTab: true,
     multiTabHeight: 48,
     mainMargin: 16,
@@ -20,10 +20,13 @@ const defaultConfig = {
 const useAppStore = defineStore('app', {
     name: 'useAppStore',
     state: () => {
-        const storedConfig = storage.session.getItem(config('storage.config'), null)
+        const storedConfig = storage.local.getItem(config('storage.config'), null)
+        const activeConfig = { ...defaultConfig, ...(storedConfig || {}) }
+        activeConfig.layout = 'leftRight'
+        activeConfig.menuMode = 'side'
         return {
             complete: false,
-            config: { ...defaultConfig, ...(storedConfig || {}) },
+            config: activeConfig,
         }
     },
     getters: {
@@ -43,20 +46,32 @@ const useAppStore = defineStore('app', {
          */
         init() {
             const routerStore = useRouterStore()
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 Promise.all([routerStore.getRouterList()])
                     .then(() => {
                         this.complete = true
                         resolve()
                     })
-                    .catch(() => {})
+                    .catch((err) => {
+                        reject(err)
+                    })
             })
         },
         /**
          * 更新 config
          */
         updateConfig() {
-            storage.session.setItem(config('storage.config'), this.config)
+            storage.local.setItem(config('storage.config'), this.config)
+        },
+        /**
+         * 同步切换整体、顶部和侧边主题
+         */
+        toggleTheme() {
+            const nextTheme = this.config.theme === 'dark' ? 'light' : 'dark'
+            this.config.theme = nextTheme
+            this.config.headerTheme = nextTheme
+            this.config.sideTheme = nextTheme
+            this.updateConfig()
         },
     },
 })

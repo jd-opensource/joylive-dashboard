@@ -453,7 +453,7 @@ async function onOk() {
         transition: color 0.2s ease;
 
         &:hover {
-            color: #0958d9;
+            color: var(--color-primary-hover);
         }
     }
 }

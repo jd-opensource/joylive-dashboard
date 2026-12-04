@@ -20,13 +20,77 @@
             <a-space :size="16">
                 <a-tooltip :title="themeToggleTitle">
                     <action-button @click="handleThemeToggle">
-                        <bulb-filled v-if="config.theme === 'dark'" />
-                        <bulb-outlined v-else />
+                        <template v-if="config.theme === 'dark'">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="5"></circle>
+                                <line
+                                    x1="12"
+                                    y1="1"
+                                    x2="12"
+                                    y2="3"></line>
+                                <line
+                                    x1="12"
+                                    y1="21"
+                                    x2="12"
+                                    y2="23"></line>
+                                <line
+                                    x1="4.22"
+                                    y1="4.22"
+                                    x2="5.64"
+                                    y2="5.64"></line>
+                                <line
+                                    x1="18.36"
+                                    y1="18.36"
+                                    x2="19.78"
+                                    y2="19.78"></line>
+                                <line
+                                    x1="1"
+                                    y1="12"
+                                    x2="3"
+                                    y2="12"></line>
+                                <line
+                                    x1="21"
+                                    y1="12"
+                                    x2="23"
+                                    y2="12"></line>
+                                <line
+                                    x1="4.22"
+                                    y1="19.78"
+                                    x2="5.64"
+                                    y2="18.36"></line>
+                                <line
+                                    x1="18.36"
+                                    y1="5.64"
+                                    x2="19.78"
+                                    y2="4.22"></line>
+                            </svg>
+                        </template>
+                        <template v-else>
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </template>
                     </action-button>
                 </a-tooltip>
-                <action-button @click="handleConfig">
-                    <setting-outlined></setting-outlined>
-                </action-button>
                 <a-dropdown :trigger="['hover']">
                     <action-button :style="{ height: '44px' }">
                         <translation-outlined />
@@ -44,12 +108,28 @@
                     </template>
                 </a-dropdown>
 
+                <a-tooltip title="GitHub">
+                    <action-button @click="handleGithub">
+                        <github-outlined />
+                    </action-button>
+                </a-tooltip>
+
+                <a-tooltip :title="$t('app.setting.pagestyle')">
+                    <action-button
+                        :aria-label="$t('app.setting.pagestyle')"
+                        @click="handleConfig">
+                        <setting-outlined></setting-outlined>
+                    </action-button>
+                </a-tooltip>
+
                 <a-dropdown :trigger="['click']">
                     <action-button :style="{ height: '44px' }">
                         <a-avatar
                             class="mr-8-1 display-inline-flex justify-content-center"
                             :size="24"
-                            :src="userInfo?.avatar">
+                            :src="userInfo?.avatar || undefined"
+                            :style="userInfo?.avatar ? {} : { backgroundColor: avatarColor, color: '#fff' }">
+                            {{ !userInfo?.avatar ? avatarText : '' }}
                         </a-avatar>
                         <span>{{ userInfo?.name }}</span>
                     </action-button>
@@ -86,8 +166,7 @@ import {
     SettingOutlined,
     EditOutlined,
     TranslationOutlined,
-    BulbFilled,
-    BulbOutlined,
+    GithubOutlined,
 } from '@ant-design/icons-vue'
 import { useAppStore, useUserStore } from '@/store'
 import ActionButton from './ActionButton.vue'
@@ -137,6 +216,27 @@ const cpStyles = computed(() => {
 })
 const cpShowLeftSlot = computed(() => !!slots.left)
 const cpShowDefaultSlot = computed(() => !!slots.default)
+
+/**
+ * 头像兜底显示的首字（取用户名第一个字符）
+ */
+const avatarText = computed(() => {
+    const name = userInfo.value?.name
+    return name ? name.trim().charAt(0).toUpperCase() : '?'
+})
+
+/**
+ * 根据用户名生成稳定的头像底色，未设置头像时使用
+ */
+const avatarColor = computed(() => {
+    const palette = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#f5222d', '#2f54eb']
+    const name = userInfo.value?.name || ''
+    let sum = 0
+    for (let i = 0; i < name.length; i++) {
+        sum += name.charCodeAt(i)
+    }
+    return palette[sum % palette.length]
+})
 const themeToggleTitle = computed(() =>
     t(config.value.theme === 'dark' ? 'app.setting.theme.switch.light' : 'app.setting.theme.switch.dark')
 )
@@ -178,7 +278,6 @@ function handleLogout() {
 /**
  * 修改资料
  */
-
 function handleOpen() {
     router.push({
         name: 'setting',
@@ -188,7 +287,6 @@ function handleOpen() {
 /**
  * 切换语言
  */
-
 function handleLang(lang) {
     storage.local.setItem(conf('storage.lang'), lang)
     locale.value = lang
@@ -200,11 +298,7 @@ function handleLang(lang) {
  * 同步切换整体、顶部和侧边主题
  */
 function handleThemeToggle() {
-    const nextTheme = config.value.theme === 'dark' ? 'light' : 'dark'
-    config.value.theme = nextTheme
-    config.value.headerTheme = nextTheme
-    config.value.sideTheme = nextTheme
-    appStore.updateConfig()
+    appStore.toggleTheme()
 }
 
 /**
@@ -212,6 +306,13 @@ function handleThemeToggle() {
  */
 function handleConfig() {
     emit('config')
+}
+
+/**
+ * 跳转 GitHub 开源项目地址
+ */
+function handleGithub() {
+    window.open('https://github.com/jd-opensource/joylive-dashboard', '_blank')
 }
 </script>
 
@@ -255,12 +356,12 @@ function handleConfig() {
     }
 
     &--dark {
-        color: #fff;
-        background: #141414;
+        color: var(--color-text-primary);
+        background: var(--color-bg-base);
 
         :deep(.action-btn) {
             &:hover {
-                background: rgba(255, 255, 255, 0.08);
+                background: var(--color-bg-elevated);
             }
         }
     }

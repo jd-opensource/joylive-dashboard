@@ -241,7 +241,7 @@ const pieChartOptions = computed(() => ({
             radius: ['40%', '70%'],
             center: ['60%', '50%'],
             avoidLabelOverlap: false,
-            itemStyle: { borderRadius: 6, borderColor: isDark.value ? '#141414' : '#fff', borderWidth: 2 },
+            itemStyle: { borderRadius: 6, borderColor: isDark.value ? '#141722' : '#ffffff', borderWidth: 2 },
             label: { show: false },
             emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
             data: POLICY_META.map((p, i) => ({
@@ -281,8 +281,8 @@ const barChartOptions = computed(() => ({
                     x2: 0,
                     y2: 1,
                     colorStops: [
-                        { offset: 0, color: '#4096ff' },
-                        { offset: 1, color: '#1677ff' },
+                        { offset: 0, color: '#9578ff' },
+                        { offset: 1, color: '#7c5cfc' },
                     ],
                 },
                 borderRadius: [4, 4, 0, 0],
@@ -362,14 +362,14 @@ function goTo(path) {
         font-weight: 700;
         line-height: 1.1;
         font-feature-settings: 'tnum';
-        color: var(--color-text, rgba(0, 0, 0, 0.88));
+        color: var(--color-text-primary);
     }
 
     &__title {
         font-size: 13px;
         font-weight: 500;
         margin-top: 4px;
-        color: var(--color-text-secondary, rgba(0, 0, 0, 0.55));
+        color: var(--color-text-secondary);
     }
 
     &--blue {
@@ -401,21 +401,21 @@ function goTo(path) {
     margin-bottom: 16px;
 
     &:hover {
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: var(--shadow-md);
         transform: translateY(-2px);
     }
 }
 
 .quick-link-icon {
     font-size: 32px;
-    color: #1890ff;
+    color: var(--color-primary);
     margin-bottom: 8px;
     transition: color 0.3s;
 }
 
 .quick-link-text {
     font-size: 14px;
-    color: rgba(0, 0, 0, 0.65);
+    color: var(--color-text-secondary);
     transition: color 0.3s;
 }
 
@@ -426,15 +426,16 @@ body[data-theme='dark'] {
     .stat-card {
         background:
             radial-gradient(circle at 88% 12%, rgba(var(--accent-rgb), 0.22), transparent 40%),
-            linear-gradient(180deg, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.03)), #1d1d1d;
+            linear-gradient(180deg, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0.03)),
+            var(--color-bg-container);
         border-color: rgba(var(--accent-rgb), 0.22);
 
         &__value {
-            color: rgba(255, 255, 255, 0.9);
+            color: var(--color-text-primary);
         }
 
         &__title {
-            color: rgba(255, 255, 255, 0.55);
+            color: var(--color-text-secondary);
         }
 
         &:hover {
@@ -444,16 +445,16 @@ body[data-theme='dark'] {
 
     .quick-link-card {
         &:hover {
-            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-glow);
         }
     }
 
     .quick-link-icon {
-        color: #40a9ff;
+        color: var(--color-primary-hover);
     }
 
     .quick-link-text {
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--color-text-primary);
     }
 }
 </style>

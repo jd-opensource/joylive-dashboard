@@ -597,12 +597,12 @@ defineExpose({
 .add-condition-link {
     display: inline-block;
     margin-top: 8px;
-    color: #1890ff;
+    color: var(--color-primary);
     font-size: 13px;
     cursor: pointer;
 
     &:hover {
-        color: #40a9ff;
+        color: var(--color-primary-hover);
     }
 }
 </style>

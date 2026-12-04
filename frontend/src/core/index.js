@@ -9,6 +9,7 @@ import { setupDirective } from '@/directives'
 import './permission'
 
 import 'ant-design-vue/dist/reset.css'
+import '@/styles/theme-variables.css'
 import '@/styles/index.less'
 
 export const useCore = (app) => {

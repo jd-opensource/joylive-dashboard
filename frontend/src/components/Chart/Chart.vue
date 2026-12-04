@@ -6,7 +6,7 @@
 
 <script setup>
 import * as echarts from 'echarts'
-import { markRaw, onBeforeMount, onMounted, ref, watch } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAppStore } from '@/store'
 import { storeToRefs } from 'pinia'
 
@@ -19,6 +19,7 @@ defineOptions({
  * @property {object} options 配置信息
  * @property {number | string} width 宽
  * @property {number | string} height 高
+ * @property {boolean} loading 是否处于加载中状态
  */
 const props = defineProps({
     options: {
@@ -33,6 +34,10 @@ const props = defineProps({
         type: [Number, String],
         default: 'auto',
     },
+    loading: {
+        type: Boolean,
+        default: false,
+    },
 })
 
 const emit = defineEmits(['init'])
@@ -42,38 +47,109 @@ const chartRef = ref()
 const appStore = useAppStore()
 const { config } = storeToRefs(appStore)
 
+let resizeObserver = null
+
+// 监听主题变化，重建图表实例以适用新主题的视觉配色
 watch(
     () => config.value.theme,
     () => {
         if (chart.value) {
             chart.value.dispose()
+            chart.value = null
         }
         init()
     }
 )
 
+// 深度监听 options 属性，只有当实例已经创建时，使用 setOption 更新数据，激活过渡动画
 watch(
     () => props.options,
-    () => init(),
+    (newVal) => {
+        if (chart.value) {
+            chart.value.setOption(
+                {
+                    backgroundColor: 'transparent',
+                    ...newVal,
+                },
+                true
+            )
+        }
+    },
     {
         deep: true,
     }
 )
 
+// 监听 loading 属性，从而展示 ECharts 的 Loading 图层
+watch(
+    () => props.loading,
+    (val) => {
+        if (chart.value) {
+            if (val) {
+                showChartLoading()
+            } else {
+                chart.value.hideLoading()
+            }
+        }
+    }
+)
+
 onMounted(() => {
     init()
+
+    // 启用 ResizeObserver 精准监听容器缩放
+    if (window.ResizeObserver && chartRef.value) {
+        resizeObserver = new ResizeObserver(() => {
+            if (chart.value) {
+                chart.value.resize()
+            }
+        })
+        resizeObserver.observe(chartRef.value)
+    } else {
+        window.addEventListener('resize', handleResize)
+    }
 })
 
-onBeforeMount(() => {
-    if (!chart.value) return
-    chart.value.dispose()
+function handleResize() {
+    if (chart.value) {
+        chart.value.resize()
+    }
+}
+
+onBeforeUnmount(() => {
+    if (resizeObserver) {
+        resizeObserver.disconnect()
+        resizeObserver = null
+    } else {
+        window.removeEventListener('resize', handleResize)
+    }
+
+    if (chart.value) {
+        chart.value.dispose()
+        chart.value = null
+    }
 })
+
+// 显示 ECharts 加载动效
+function showChartLoading() {
+    if (!chart.value) return
+    const isDark = config.value.theme === 'dark'
+    chart.value.showLoading({
+        text: '',
+        color: 'var(--color-primary, #7c5cfc)',
+        textColor: isDark ? '#fff' : '#000',
+        maskColor: isDark ? 'rgba(20, 20, 20, 0.4)' : 'rgba(255, 255, 255, 0.4)',
+        zlevel: 0,
+    })
+}
 
 /**
  * 初始化
  * @private
  */
 function init() {
+    if (chart.value) return
+
     echarts.registerTheme('chart', {
         legend: {
             itemWidth: 14,
@@ -88,18 +164,37 @@ function init() {
         },
     })
 
-    chart.value = markRaw(
-        echarts.init(chartRef.value, config.value.theme === 'dark' ? 'dark' : 'chart', {
-            width: props.width,
-            height: props.height,
-        })
-    )
+    const instance = echarts.init(chartRef.value, config.value.theme === 'dark' ? 'dark' : 'chart', {
+        width: props.width,
+        height: props.height,
+    })
+    chart.value = markRaw(instance)
 
-    setTimeout(() => {
-        chart.value.setOption(props.options, true)
+    if (props.loading) {
+        showChartLoading()
+    }
+
+    const applyInitialOption = () => {
+        if (!chart.value) return
+        chart.value.setOption(
+            {
+                backgroundColor: 'transparent',
+                ...props.options,
+            },
+            true
+        )
         chart.value.resize()
+        if (!props.loading) {
+            chart.value.hideLoading()
+        }
         emit('init', chart.value)
-    }, 100)
+    }
+
+    if (chartRef.value && chartRef.value.clientWidth > 0 && chartRef.value.clientHeight > 0) {
+        applyInitialOption()
+    } else {
+        setTimeout(applyInitialOption, 100)
+    }
 }
 </script>
 

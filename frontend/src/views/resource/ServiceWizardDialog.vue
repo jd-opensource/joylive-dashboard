@@ -197,7 +197,7 @@ defineExpose({
 <style lang="less" scoped>
 .tip-text {
     font-size: 12px;
-    color: #8c8c8c;
+    color: var(--color-text-secondary);
     line-height: 1.5;
     margin-top: 4px;
 }
@@ -205,9 +205,9 @@ defineExpose({
     margin-top: 8px;
 }
 .code-container {
-    background-color: #f5f5f5;
-    border: 1px solid #e8e8e8;
-    border-radius: 4px;
+    background-color: var(--color-bg-active);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
     padding: 12px;
     overflow-x: auto;
 
@@ -217,7 +217,10 @@ defineExpose({
         code {
             font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
             font-size: 13px;
-            color: #008000;
+            color: var(--color-success);
+            background: transparent;
+            border: none;
+            padding: 0;
             white-space: pre;
         }
     }

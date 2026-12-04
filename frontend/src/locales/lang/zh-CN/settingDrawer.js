@@ -11,6 +11,8 @@ export default {
     'app.setting.themecolor': '主题色',
     'app.setting.topBottom': '上下布局',
     'app.setting.leftRight': '左右布局',
+    'app.setting.headerTheme': '顶部栏主题',
+    'app.setting.sideTheme': '侧边栏主题',
     'app.setting.themecolor.dust': '薄暮',
     'app.setting.themecolor.volcano': '火山',
     'app.setting.themecolor.sunset': '日暮',

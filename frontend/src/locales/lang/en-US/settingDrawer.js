@@ -1,6 +1,8 @@
 export default {
     'app.setting.topBottom': 'topBottom',
     'app.setting.leftRight': 'leftRight',
+    'app.setting.headerTheme': 'Header Theme',
+    'app.setting.sideTheme': 'Sidebar Theme',
     'app.setting.pagestyle': 'Page style setting',
     'app.setting.theme': 'System Theme',
     'app.setting.theme.switch.light': 'Switch to light theme',
